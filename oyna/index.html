@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Dilim Dükkânı</title>
+<meta name="description" content="Dilim Dükkânı, Türkçe bir pizza dükkânı oyunu. Oyuncu müşterinin konuşma balonundaki siparişi okur, hamuru açar, sos, peynir ve malzemeleri ekler, fırında yakmadan pişirir, biten malzemeleri satın alır ve sabrı bitmeden servis eder. Renkli çizgi film tarzında, yatay ekranda dokunmatik oynanan yemek pişirme ve zaman yönetimi oyunu.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#3a1a40">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="ikon.png">
+<link rel="stylesheet" href="yazi-tipi.css">
+<style>
+:root{color-scheme:light;--koyu:#3a1a40;--kirmizi:#ef4136;--sari:#ffc72e;--mavi:#2f7fd0;--kagit:#fffaf2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--koyu);font-family:"Baloo 2","Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#sahne{position:fixed;left:50%;top:50%;overflow:hidden;color:var(--koyu)}
+#tuval{display:block;width:100%;height:100%;touch-action:none}
+/* 1em = oyundaki 10 birim; tüm ekranlar sahneyle birlikte ölçeklenir */
+.perde{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(58,26,64,.62)}
+.perde.acik{display:flex}
+#menu{background:none;justify-content:flex-start;align-items:flex-end;padding:0 0 5em 6em}
+claude-share{position:absolute;right:16px;top:16px;--claude-color:#3a1a40;--claude-background:#fff}#menu .kol{width:64em}
+#menu h1{font-size:15em;line-height:.86;margin:0 0 .12em;color:#fff;font-weight:800;letter-spacing:-.02em;-webkit-text-stroke:.16em var(--koyu);paint-order:stroke fill;text-shadow:0 .07em 0 var(--koyu)}
+#menu p{font-size:3em;line-height:1.25;font-weight:600;margin:0 0 .8em;max-width:17em}
+.sira{display:flex;gap:1.4em;flex-wrap:wrap;align-items:center}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.dgm{font-size:1em;border:.5em solid var(--koyu);border-radius:2.2em;background:var(--sari);box-shadow:0 .7em 0 var(--koyu);padding:.7em 2.6em .5em;min-height:7.6em;touch-action:manipulation}
+.dgm span{font-size:3.2em;font-weight:800;line-height:1.1}
+.dgm.ana{background:var(--kirmizi);color:#fff}
+.dgm.sade{background:#fff}.dgm[hidden]{display:none}
+.dgm:active{transform:translateY(.5em);box-shadow:0 .2em 0 var(--koyu)}
+.dgm:disabled{background:#e4dbe6;color:#6f5a74;cursor:default}
+button:focus-visible{outline:.5em solid #fff;outline-offset:.3em}
+.kart{background:var(--kagit);border:.6em solid var(--koyu);border-radius:3.4em;box-shadow:0 1em 0 var(--koyu);padding:2.4em 3.2em 2.8em;max-width:96%}
+.kart h2{font-size:5em;line-height:1;margin:0 0 .3em;font-weight:800}
+.kart p{font-size:2.5em;line-height:1.25;margin:0 0 .7em;font-weight:500}
+#ozet .kart{width:104em}
+.sayilar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2em;margin-bottom:2.2em}
+.sayilar div{border-radius:2em;padding:1em 1.6em .7em;background:#ffe38f}
+.sayilar div:nth-child(4n+2){background:#ffd0c4}.sayilar div:nth-child(4n+3){background:#e2d2ee}.sayilar div:nth-child(4n){background:#bfe0ff}.dukkan.mz{grid-template-columns:repeat(6,minmax(0,1fr))}.dukkan.mz button{min-height:16.4em}.dukkan.mz b{min-height:0;padding:0}.dukkan.mz.cok{grid-template-columns:repeat(8,minmax(0,1fr));gap:1em}.dukkan.mz.cok button{padding-left:.8em;padding-right:.3em}.dukkan.mz.cok em{font-size:2.05em;white-space:nowrap}.dukkan.mz.cok b{font-size:2.3em}#magaza .sek{min-height:6em}#magaza .sira{flex-wrap:nowrap;gap:1.1em}#magaza .dgm{padding:.6em 1.5em .4em;white-space:nowrap}#magaza .dgm span{font-size:2.8em}#magaza .bas{margin-bottom:.5em}#magaza .dukkan{margin-bottom:1.2em}.dukkan.mz img{position:static;margin:0 auto}.dukkan.mz .azz span{color:#b3261e;font-weight:800}.dukkan.mz em{font-size:2.2em}#acele .kart{width:66em;position:relative}#acele h2{padding-right:2.2em}#acele img{position:absolute;right:2.4em;top:1.4em;width:9em;height:9em}
+.sayilar b{display:block;font-size:4.4em;line-height:1;font-weight:800}
+.sayilar i{font-style:normal;font-size:2.4em;font-weight:600;line-height:1.1;display:block}
+#magaza .kart{width:112em;padding:1.4em 2.6em 2em}
+.bas{display:flex;align-items:center;gap:2em;margin-bottom:.8em}.bas h2{margin:0;flex:1}
+.para{font-size:4em;font-weight:800;line-height:1;background:var(--sari);border-radius:.5em;padding:.25em .5em .1em}
+#magaza .kart>p{margin-bottom:.6em;font-size:2.4em}
+.dukkan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1em;margin-bottom:1.6em}
+.dukkan button{position:relative;border:.4em solid var(--koyu);border-radius:2em;background:#fff;text-align:left;padding:.9em 1.2em .6em;display:flex;flex-direction:column;min-height:18em;touch-action:manipulation}
+.dukkan img{position:absolute;right:.8em;top:.6em;width:5.6em;height:5.6em}
+.dukkan button:disabled{background:#efe3ea;cursor:default}.dukkan button:disabled img{opacity:.55}
+.dukkan button:not(:disabled):active{transform:translateY(.3em)}
+.dukkan b{font-size:2.5em;line-height:1.05;font-weight:800;padding-right:2.4em;min-height:2.1em;display:flex;align-items:center}
+.dukkan span{font-size:2.2em;line-height:1.1;font-weight:500;flex:1}
+.dukkan em{font-style:normal;font-weight:800;font-size:2.7em;color:#b3261e;line-height:1.1}
+.dukkan button:disabled em{color:#6a5270;font-size:2.4em}
+.dukkan i.kd{position:absolute;right:.7em;bottom:.45em;font-style:normal;font-weight:700;font-size:2em}.dukkan button:not(.mz button):disabled em{font-size:2.1em}
+#mola .kart{width:62em}#mola .sira,#ayar .kart{display:flex;flex-direction:column;align-items:stretch;gap:1em}
+#ayar .kart{width:70em}#ayar h2{margin:0}
+.dgm.rek{background:#1f5fa8;color:#fff}#ozHedef{font-weight:700}#acele .kart{width:88em}#acele .sira{flex-wrap:nowrap;gap:1.1em}#acele .dgm{padding:.6em 1.4em .4em;white-space:nowrap}#acele .dgm span{font-size:2.7em}#bekle .kart h2{margin:0}#gizlilik .kart{width:84em}#ayar .sira{flex-wrap:wrap}#guvenli{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}#reklam .kart,#baglanti .kart{width:84em;text-align:center}#reklam .sira,#baglanti .sira{justify-content:center}#reklam .rkUst{color:#1f5fa8;font-weight:800}.rkSay{font-weight:800;font-size:7em;line-height:1.1;font-variant-numeric:tabular-nums;margin-bottom:.15em}#magaza .sek{padding:0 1.5em}#isim .kart{width:76em}#isim input{font:800 max(16px,4.4em)/1.2 "Baloo 2",sans-serif;width:100%;border:.12em solid var(--koyu);border-radius:.45em;background:#fff;color:var(--koyu);padding:.3em .5em .15em;margin-bottom:.5em;user-select:text;-webkit-user-select:text}#isim input:focus-visible{outline:.1em solid #1f6fd0}
+.anahtar b{font-size:2.6em;color:#b3261e}.anahtar{display:flex;align-items:center;justify-content:space-between;min-height:7em;border-radius:2em;background:#ffe9b0;padding:0 2em;text-align:left}
+.anahtar span{font-size:2.8em;font-weight:700;line-height:1.1}
+.anahtar u{width:9em;height:5em;border-radius:3em;border:.4em solid var(--koyu);background:#d9cbdb;position:relative;flex:none}
+.anahtar u::after{content:"";position:absolute;left:.4em;top:.35em;width:3.5em;height:3.5em;border-radius:50%;background:#fff;border:.4em solid var(--koyu);box-sizing:border-box;transition:left .15s}
+.anahtar[aria-checked=true] u{background:#2f9e3a}.anahtar[aria-checked=true] u::after{left:4.3em}
+#pc .kart{width:112em;height:66em;display:flex;flex-direction:column;background:#e3eefb;padding:1.6em 2em;border-width:1.2em}
+#pc .bas{gap:1em;margin-bottom:1.2em}
+.sek{border-radius:1.8em;padding:0 2em;min-height:7.4em;background:#c3d8ef}.sek span{font-size:2.7em;font-weight:800}
+.sek[aria-selected=true]{background:#1f5fa8;color:#fff}.sek[hidden]{display:none}
+#pcListe{flex:1;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:1.2em;touch-action:pan-y;overscroll-behavior:contain}
+article{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:2em;background:#fff;border-radius:2em;padding:1.3em 1.8em;align-items:center;flex:none}
+article.yeni{background:#fff6d2}
+#pc h3{font-size:2.8em;margin:0 0 .15em;line-height:1.1;font-weight:800}#pc h3 small{font-size:.8em;font-weight:500}
+#pc article p{font-size:2.6em;margin:0 0 .3em;line-height:1.2;font-weight:600}
+.iks{display:flex;gap:1em;flex-wrap:wrap;min-height:5.4em;align-items:center}
+.ik{display:flex;align-items:center;border-radius:1.4em;padding:.2em .7em;background:#eef2f7;min-height:5em}.ik img{width:4.4em;height:4.4em}.ik b{font-size:2.3em;font-weight:800;margin-left:.15em;line-height:1}
+.ik.var{background:#d9f2c6}.ik.yok{background:#ffcfc7}
+.kr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5em 1em;align-items:center}.kr i{font-style:normal;font-size:2.3em;font-weight:600}
+.kb{font-size:2.7em;font-weight:800;border-radius:.65em;background:var(--kirmizi);color:#fff;border:.15em solid var(--koyu);min-height:2.6em;padding:.1em .6em 0;width:100%;touch-action:manipulation}
+.kb.mavi{background:#1f6fd0}.kb:disabled{background:#d6dbe3;color:#4d4256}.kb.kcb{background:#fff;color:#b3261e;min-height:2.4em}
+#pc .sr{font-weight:800;text-align:center;font-size:3.2em}#pc .kc{text-align:center;font-size:2.3em;margin:.3em 0 0;font-weight:500}
+#pc .ok{color:#1d7429}#pc .kt{color:#b3261e}.bos,.nt{font-size:2.6em;font-weight:600;line-height:1.25;margin:0;padding:.4em .6em}.nt{font-size:2.3em;background:#ffe38f;border-radius:.7em}
+.yl{display:flex;gap:.3em;margin-bottom:.4em}.yl svg{width:3.6em;height:3.6em}.yl path{fill:#d5dbe4;stroke:var(--koyu);stroke-width:1.6;stroke-linejoin:round}.yl path.d{fill:var(--sari)}
+#cevir{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;background:var(--kirmizi);color:#fff}
+#cevir.acik{display:flex}
+#cevir svg{width:min(52vw,240px);height:auto}
+#cevir h2{font-size:38px;line-height:1.05;margin:0;font-weight:800}
+#cevir p{margin:0;font-size:18px;max-width:20em;line-height:1.35}
+#cevir button{min-height:48px;padding:8px 20px;border:3px solid #fff;border-radius:16px;font-size:17px;font-weight:700}
+#cevir .tel{transform-origin:100px 100px;animation:don 2.6s ease-in-out infinite}
+@keyframes don{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){#cevir .tel{animation:none;transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<div id="sahne">
+  <canvas id="tuval" role="img" aria-label="Pizza dükkânı: solda müşteriler, ortada tezgâh, sağda malzemeler ve fırın"></canvas>
+
+  <div class="perde acik" id="menu"><div class="kol">
+    <h1 id="baslik">Dilim Dükkânı</h1>
+    <p id="menuYazi">Siparişi iyi dinle, pizzayı yakma, müşteriyi bekletme!</p>
+    <div class="sira">
+      <button class="dgm ana" id="basla"><span>Dükkânı aç</span></button>
+      <button class="dgm sade" id="menuAyar"><span>Ayarlar</span></button>
+    </div>
+  </div></div>
+
+  <div class="perde" id="magaza"><div class="kart">
+    <div class="bas"><h2 id="mgBaslik"></h2><button class="sek"><span id="mgS1">Malzeme</span></button><button class="sek"><span id="mgS2">Ekipman</span></button><button class="sek"><span id="mgS3">Ödüller</span></button><div class="para" id="mgPara"></div></div>
+    <p id="mgNot"></p>
+    <div class="dukkan" id="mgListe"></div>
+    <div class="sira">
+      <button class="dgm ana" id="mgAc"><span>Dükkânı aç</span></button>
+      <button class="dgm" id="mgDoldur"><span>Eksikleri tamamla</span></button>
+      <button class="dgm sade" id="mgPc"><span>Bilgisayar</span></button>
+      <button class="dgm sade" id="mgMenu"><span>Ana menü</span></button>
+    </div>
+  </div></div>
+
+  <div class="perde" id="pc"><div class="kart">
+    <div class="bas">
+      <button class="sek" role="tab"><span id="pcS1"></span></button>
+      <button class="sek" role="tab"><span id="pcS2"></span></button>
+      <span style="flex:1"></span>
+      <button class="sek" id="pcKapat"><span>Kapat</span></button>
+    </div>
+    <div id="pcListe"></div>
+  </div></div>
+
+  <div class="perde" id="mola"><div class="kart">
+    <h2>Mola</h2>
+    <p>İlerlemen kendiliğinden kaydedilir.</p>
+    <div class="sira">
+      <button class="dgm ana" id="devam"><span>Devam et</span></button>
+      <button class="dgm sade" id="molaAyar"><span>Ayarlar</span></button>
+      <button class="dgm sade" id="anaMenu"><span>Ana menü</span></button>
+    </div>
+  </div></div>
+
+  <div class="perde" id="acele"><div class="kart">
+    <img id="acResim" alt=""><h2 id="acBaslik"></h2>
+    <p id="acYazi"></p>
+    <div class="sira">
+      <button class="dgm ana" id="acAl"><span></span></button>
+      <button class="dgm rek" id="acRek"><span></span></button>
+      <button class="dgm sade" id="acKapat"><span>Vazgeç</span></button>
+    </div>
+  </div></div>
+
+  <div class="perde" id="reklam"><div class="kart">
+    <p class="rkUst">Deneme reklamı</p>
+    <h2>Gerçek reklam burada çıkacak</h2>
+    <p id="rkYazi"></p>
+    <div class="rkSay" id="rkSay" role="timer"></div>
+    <div class="sira">
+      <button class="dgm ana" id="rkTamam"><span></span></button>
+      <button class="dgm sade" id="rkKapat"><span>Kapat, ödülü alma</span></button>
+    </div>
+  </div></div>
+
+  <div class="perde" id="bekle"><div class="kart"><h2>Reklam geliyor…</h2></div></div>
+
+  <div class="perde" id="baglanti"><div class="kart">
+    <h2>İnternet bağlantısı yok</h2>
+    <p>Dükkân internetle çalışıyor. Mobil veriyi ya da Wi-Fi'ı aç, kaldığın yerden devam edersin.</p>
+    <div class="sira"><button class="dgm ana" id="agDene"><span>Tekrar dene</span></button></div>
+  </div></div>
+
+  <div class="perde" id="isim"><div class="kart">
+    <h2>Dükkânının adı ne olsun?</h2>
+    <p>Tabelaya yazılacak, müşteriler de bu adla anacak.</p>
+    <input id="dukkanAd" type="text" maxlength="18" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Dükkân adı" placeholder="Örneğin Çıtır Köşe">
+    <div class="sira">
+      <button class="dgm ana" id="isimTamam"><span>Tabelayı as</span></button>
+      <button class="dgm sade" id="isimOner"><span>Bana öner</span></button>
+    </div>
+  </div></div>
+
+  <div class="perde" id="ayar"><div class="kart">
+    <h2>Ayarlar</h2>
+    <button class="anahtar" role="switch" id="a-ses"><span>Ses</span><u></u></button>
+    <button class="anahtar" role="switch" id="a-titresim"><span>Titreşim</span><u></u></button>
+    <button class="anahtar" role="switch" id="a-ipucu"><span>İpuçları</span><u></u></button>
+    <button class="anahtar" id="a-isim"><span></span><b>Değiştir</b></button>
+    <div class="sira">
+      <button class="dgm ana" id="ayarKapat"><span>Tamam</span></button>
+      <button class="dgm sade" id="sifirla"><span>İlerlemeyi sıfırla</span></button>
+      <button class="dgm sade" id="gizAc"><span>Gizlilik</span></button>
+    </div>
+  </div></div>
+
+  <div class="perde" id="gizlilik"><div class="kart">
+    <h2>Gizlilik</h2>
+    <p>Üyelik yok. Adını, telefonunu, e-postanı ya da konumunu sormayız. İlerlemen telefonunda saklanır, bize gönderilmez.</p>
+    <p>Reklamları Google AdMob gösterir. Google, reklam göstermek ve ölçmek için IP adresi ve cihaz bilgileri gibi bilgileri işler. İzin verdiysen ilgi alanına göre reklam da gösterebilir.</p>
+    <p>Oyun 13 yaş ve üstü içindir.</p>
+    <p>Uygulamayı silince telefondaki kaydın da silinir.</p>
+    <div class="sira"><button class="dgm ana" id="gizKapat"><span>Tamam</span></button><button class="dgm sade" id="gizTercih" hidden><span>Reklam tercihleri</span></button></div>
+  </div></div>
+
+  <div class="perde" id="ozet"><div class="kart">
+    <h2 id="ozBaslik"></h2>
+    <p id="ozYazi"></p>
+    <div class="sayilar" id="ozSayi"></div>
+    <p id="ozHedef"></p>
+    <div class="sira"><button class="dgm ana" id="sonraki"><span>Sabaha geç</span></button><button class="dgm rek" id="ozRek"><span></span></button></div>
+  </div></div>
+</div>
+
+<div id="cevir" role="alertdialog" aria-label="Telefonu yan çevir">
+  <svg viewBox="0 0 200 200" aria-hidden="true"><g class="tel"><rect x="58" y="22" width="84" height="156" rx="16" fill="#3a1a40"/><rect x="67" y="36" width="66" height="128" rx="6" fill="#ffc72e"/><path d="M100 62 L126 128 Q100 142 74 128 Z" fill="#fff3d6"/><path d="M100 74 L119 122 Q100 131 81 122 Z" fill="#ef4136"/><circle cx="98" cy="102" r="6" fill="#3a1a40"/><circle cx="108" cy="117" r="6" fill="#3a1a40"/><circle cx="91" cy="118" r="6" fill="#3a1a40"/></g></svg>
+  <h2>Telefonu yan çevir</h2>
+  <p>Ekran dönmüyorsa düğmeye bas ve telefonu elinde yan tut.</p>
+  <button id="zorla">Ekranım dönmüyor, böyle oyna</button>
+</div>
+
+<div id="guvenli"></div>
+<script src="ayar.js"></script>
+<script src="cizim.js"></script>
+<script src="oyun.js"></script>
+</body>
+</html>

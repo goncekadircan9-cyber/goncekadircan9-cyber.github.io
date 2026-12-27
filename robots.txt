@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://goncekadircan9-cyber.github.io/sitemap.xml
